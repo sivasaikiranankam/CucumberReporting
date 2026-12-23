@@ -33,6 +33,7 @@ pipeline {
     post {
         always {
             script {
+
                 echo 'Publishing JUnit test results...'
 
                 junit(
@@ -55,10 +56,32 @@ pipeline {
                         ) | Where-Object { Test-Path $_ }
 
                         if ($paths.Count -gt 0) {
-                            Compress-Archive -Path $paths -DestinationPath "output/automation-report.zip" -Force
+                            Compress-Archive -Path $paths `
+                                -DestinationPath "output/automation-report.zip" -Force
+
+                            Write-Host "Automation ZIP created successfully."
+                        }
+                        else {
+                            Write-Host "WARNING: No report folders found."
                         }
                     '''
                 }
+                else {
+                    echo 'WARNING: Output folder does not exist.'
+                }
+
+                echo 'Checking ZIP attachment...'
+
+                powershell '''
+                    if (Test-Path "output/automation-report.zip") {
+                        Write-Host "ZIP file exists."
+                        Get-Item "output/automation-report.zip" |
+                            Select-Object Name, Length
+                    }
+                    else {
+                        Write-Host "WARNING: ZIP file was not created."
+                    }
+                '''
 
                 echo 'Archiving automation reports...'
 
@@ -68,7 +91,7 @@ pipeline {
                     fingerprint: true
                 )
 
-                echo 'Sending build notification email with attachments...'
+                echo 'Sending build notification email...'
 
                 emailext(
                     to: '$DEFAULT_RECIPIENTS',
@@ -88,7 +111,9 @@ pipeline {
 
                             <p>
                                 <b>Build URL:</b>
-                                <a href="${env.BUILD_URL}">${env.BUILD_URL}</a>
+                                <a href="${env.BUILD_URL}">
+                                    ${env.BUILD_URL}
+                                </a>
                             </p>
 
                             <p>
@@ -97,9 +122,10 @@ pipeline {
                                 </a>
                             </p>
 
-                            <h3>Email Attachment</h3>
+                            <h3>Attached Report</h3>
                             <ul>
-                                <li>automation-report.zip - Contains Cucumber HTML reports, JSON reports and screenshots.</li>
+                                <li>automation-report.zip</li>
+                                <li>Contains Cucumber HTML reports, JSON reports and screenshots.</li>
                             </ul>
 
                             <p>Regards,<br/>Jenkins Automation</p>
