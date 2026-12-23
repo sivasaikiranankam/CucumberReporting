@@ -72,22 +72,20 @@ pipeline {
 
                 emailext(
                     to: '$DEFAULT_RECIPIENTS',
-                    subject: "Jenkins Build ${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                    subject: "Cucumber Automation - Build ${currentBuild.currentResult}",
                     mimeType: 'text/html',
-                    attachmentsPattern: 'output/cucumber-html-reports/overview-features.html,output/automation-report.zip',
                     body: """
                         <html>
                         <body>
-                            <h2>Cucumber Automation Build: ${currentBuild.currentResult}</h2>
+                            <h2>Cucumber Automation Build Notification</h2>
 
-                            <p><b>Job:</b> ${env.JOB_NAME}</p>
-                            <p><b>Build Number:</b> #${env.BUILD_NUMBER}</p>
-                            <p><b>Build Result:</b> ${currentBuild.currentResult}</p>
+                            <p><b>Project:</b> ${env.JOB_NAME}</p>
+                            <p><b>Build Number:</b> ${env.BUILD_NUMBER}</p>
+                            <p><b>Build Status:</b> ${currentBuild.currentResult}</p>
 
                             <p>
-                                <a href="${env.BUILD_URL}">
-                                    Open Jenkins Build
-                                </a>
+                                <b>Build URL:</b>
+                                <a href="${env.BUILD_URL}">${env.BUILD_URL}</a>
                             </p>
 
                             <p>
@@ -96,13 +94,7 @@ pipeline {
                                 </a>
                             </p>
 
-                            <h3>Attached Reports</h3>
-                            <ul>
-                                <li>Cucumber HTML Overview Report</li>
-                                <li>Automation Report ZIP containing reports and screenshots</li>
-                            </ul>
-
-                            <p>Thank you.</p>
+                            <p>Regards,<br/>Jenkins Automation</p>
                         </body>
                         </html>
                     """
