@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cucumber Start Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 620px; margin: 50px auto; padding: 0 20px; }
+        form { display: grid; gap: 12px; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+        label { display: grid; gap: 6px; }
+        input { padding: 10px; font-size: 16px; }
+        button { padding: 10px 16px; cursor: pointer; }
+        #success-message { color: #176b35; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1 id="page-heading">Cucumber Start Demo</h1>
+    <p>This local page is included with the project for browser automation practice.</p>
+
+    <form id="demo-form">
+        <label for="name">Name
+            <input id="name" name="name" type="text" required>
+        </label>
+        <label for="email">Email
+            <input id="email" name="email" type="email" required>
+        </label>
+        <button id="submit-button" type="submit">Submit</button>
+        <p id="success-message" role="status" hidden></p>
+    </form>
+
+    <script>
+        document.getElementById("demo-form").addEventListener("submit", function (event) {
+            event.preventDefault();
+            const name = document.getElementById("name").value.trim();
+            const message = document.getElementById("success-message");
+            message.textContent = "Thank you, " + name + "! Your form was submitted.";
+            message.hidden = false;
+        });
+    </script>
+</body>
+</html>

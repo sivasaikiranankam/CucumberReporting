@@ -1,0 +1,54 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Run UI automation and generate reports') {
+            steps {
+                // Let Maven reach verify/report generation even when scenarios fail.
+                bat 'mvn -B clean verify -Dmaven.test.failure.ignore=true -DscreenshotEachStep=true'
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                // Failed tests mark the Jenkins build UNSTABLE.
+                junit testResults: 'target/surefire-reports/*.xml', allowEmptyResults: true
+
+                if (fileExists('output')) {
+                    powershell 'if (Test-Path "output/automation-report.zip") { Remove-Item "output/automation-report.zip" -Force }; $paths = @("output/cucumber-html-reports", "output/cucumber-reports", "output/screenshots") | Where-Object { Test-Path $_ }; if ($paths.Count -gt 0) { Compress-Archive -Path $paths -DestinationPath "output/automation-report.zip" -Force }'
+                }
+
+                archiveArtifacts artifacts: 'output/**,target/surefire-reports/**',
+                                 allowEmptyArchive: true,
+                                 fingerprint: true
+
+                // Requires Jenkins Email Extension (email-ext) and SMTP configuration.
+                emailext(
+                    to: '$DEFAULT_RECIPIENTS',
+                    subject: "${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                    mimeType: 'text/html',
+                    attachmentsPattern: 'output/cucumber-html-reports/overview-features.html,output/automation-report.zip',
+                    body: """
+                        <h2>Cucumber Automation Build: ${currentBuild.currentResult}</h2>
+                        <p><b>Job:</b> ${env.JOB_NAME}</p>
+                        <p><b>Build:</b> #${env.BUILD_NUMBER}</p>
+                        <p><b>Result:</b> ${currentBuild.currentResult}</p>
+                        <p><a href="${env.BUILD_URL}">Open Jenkins build</a></p>
+                        <p><a href="${env.BUILD_URL}artifact/output/cucumber-html-reports/overview-features.html">Open Cucumber HTML dashboard</a></p>
+                        <ul>
+                          <li>overview-features.html — graphical report</li>
+                          <li>automation-report.zip — HTML/JSON reports and screenshots</li>
+                        </ul>
+                    """
+                )
+            }
+        }
+    }
+}
