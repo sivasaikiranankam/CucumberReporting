@@ -68,12 +68,15 @@ pipeline {
                     fingerprint: true
                 )
 
-                echo 'Sending build notification email...'
+                echo 'Sending build notification email with attachments...'
 
                 emailext(
                     to: '$DEFAULT_RECIPIENTS',
                     subject: "Cucumber Automation - Build ${currentBuild.currentResult}",
                     mimeType: 'text/html',
+
+                    attachmentsPattern: 'output/automation-report.zip',
+
                     body: """
                         <html>
                         <body>
@@ -93,6 +96,11 @@ pipeline {
                                     Open Cucumber HTML Dashboard
                                 </a>
                             </p>
+
+                            <h3>Email Attachment</h3>
+                            <ul>
+                                <li>automation-report.zip - Contains Cucumber HTML reports, JSON reports and screenshots.</li>
+                            </ul>
 
                             <p>Regards,<br/>Jenkins Automation</p>
                         </body>
