@@ -71,7 +71,7 @@ pipeline {
                 echo 'Sending build notification email...'
 
                 emailext(
-                    to: 'sivaankam207@gmail.com',
+                    to: 'sivaankam2129@gmail.com',
                     subject: "Jenkins Build ${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                     mimeType: 'text/html',
                     attachmentsPattern: 'output/cucumber-html-reports/overview-features.html,output/automation-report.zip',
